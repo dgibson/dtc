@@ -351,6 +351,8 @@ struct source_layer *build_layer_delete_node(char *ref,
 struct source_layer *build_layer_omit_if_no_ref(char *ref,
 						struct srcpos *ref_srcpos);
 void free_layer(struct source_layer *layer);
+bool merge_first_ref(struct node **dtp, struct source_layer *layer,
+		     bool plugin);
 bool merge_ref(struct node *dt, struct source_layer *layer, bool plugin);
 bool merge_delete_node(struct node *dt, struct source_layer *layer);
 bool merge_omit_if_no_ref(struct node *dt, struct source_layer *layer);
@@ -370,7 +372,6 @@ struct dt_info {
 struct dt_info *build_dt_info(unsigned int dtsflags,
 			      struct reserve_info *reservelist,
 			      struct node *tree, uint32_t boot_cpuid_phys);
-bool is_ref_relative(const char *ref);
 void sort_tree(struct dt_info *dti);
 void generate_labels_from_tree(struct dt_info *dti, const char *name);
 void generate_label_tree(struct dt_info *dti, const char *name, bool allocph);

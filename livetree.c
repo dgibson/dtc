@@ -538,9 +538,38 @@ struct dt_info *build_dt_info(unsigned int dtsflags,
 }
 
 /* Check whether a reference is relative to a label, e.g. &{label/node} */
-bool is_ref_relative(const char *ref)
+static bool is_ref_relative(const char *ref)
 {
 	return ref[0] != '/' && strchr(&ref[1], '/');
+}
+
+/*
+ * Make the tree at *dtp from a first source layer which refers to a label or
+ * path, rather than being the root node. This is only valid in a plugin, where
+ * the source layer becomes an overlay fragment.
+ *
+ * Returns true on success, false on an error, which has been reported.
+ */
+bool merge_first_ref(struct node **dtp, struct source_layer *layer,
+		     bool plugin)
+{
+	bool ok = true;
+
+	if (!plugin) {
+		srcpos_error(layer->node->srcpos, "Error",
+			     "Label or path %s not found", layer->ref);
+		ok = false;
+	} else if (is_ref_relative(layer->ref)) {
+		srcpos_error(layer->node->srcpos, "Error",
+			     "Label-relative reference %s not supported in plugin",
+			     layer->ref);
+		ok = false;
+	}
+	/* Make a new, empty tree with a fragment@N node for the reference */
+	*dtp = add_orphan_node(name_node(build_node(NULL, NULL, NULL), ""),
+			       layer->node, layer->ref);
+
+	return ok;
 }
 
 /*
