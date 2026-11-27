@@ -556,11 +556,11 @@ bool merge_first_ref(struct node **dtp, struct source_layer *layer,
 	bool ok = true;
 
 	if (!plugin) {
-		srcpos_error(layer->node->srcpos, "Error",
+		srcpos_error(layer->ref_srcpos, "Error",
 			     "Label or path %s not found", layer->ref);
 		ok = false;
 	} else if (is_ref_relative(layer->ref)) {
-		srcpos_error(layer->node->srcpos, "Error",
+		srcpos_error(layer->ref_srcpos, "Error",
 			     "Label-relative reference %s not supported in plugin",
 			     layer->ref);
 		ok = false;
