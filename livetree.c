@@ -577,9 +577,8 @@ bool merge_first_ref(struct node **dtp, struct source_layer *layer,
  * to, adding any label in the source layer to that node.
  *
  * In a plugin, a path always refers to the base tree and a label may do so, if
- * it is not found. In both cases, the source layer becomes an overlay fragment.
- * A source layer which adds a label is not handled in this way: it must refer
- * to a node in the plugin, or it is an error.
+ * it is not found. In both cases, the source layer becomes an overlay fragment,
+ * with any label on its __overlay__ node.
  *
  * Returns true on success, false on an error, which has been reported.
  */
@@ -596,8 +595,10 @@ bool merge_ref(struct node *dt, struct source_layer *layer, bool plugin)
 				     layer->ref);
 			ok = false;
 		}
-		if (!layer->label && (layer->ref[0] == '/' || !target)) {
+		if (layer->ref[0] == '/' || !target) {
 			/* Add a fragment@N node for the reference */
+			if (layer->label)
+				add_label(&layer->node->labels, layer->label);
 			add_orphan_node(dt, layer->node, layer->ref);
 			return ok;
 		}

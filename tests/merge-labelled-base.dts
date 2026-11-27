@@ -1,0 +1,19 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+};
+
+/* A label on a node in the base tree goes on the __overlay__ node */
+newlabel1: &baselabel {
+	prop1;
+};
+
+newlabel2: &{/basenode} {
+	prop2;
+};
+
+/* Each source layer has its own overlay fragment, even for the same node */
+newlabel3: &baselabel {
+	prop3;
+};

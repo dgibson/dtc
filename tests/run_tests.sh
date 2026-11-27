@@ -798,16 +798,22 @@ dtc_tests () {
 	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-errors.dts"
     run_wrap_error_msg_test "merge-errors.dts:14.18-30 Label or path nosuchnode3 not found" \
 	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-errors.dts"
-    run_wrap_error_msg_test "merge-labelled-missing.dts:8.12-23 Label or path nosuchnode not found" \
-	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-labelled-missing.dts"
-    run_wrap_error_msg_test "merge-labelled-missing.dts:12.12-26 Label or path /nosuchnode not found" \
-	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-labelled-missing.dts"
 
     # A labelled reference to a node in a plugin adds the label to it
     run_dtc_test -@ -I dts -O dtb -o merge-labelled-plugin.test.dtb \
 	"$SRCDIR/merge-labelled-plugin.dts"
     run_fdtget_test "/node" merge-labelled-plugin.test.dtb /__symbols__ newlabel
     run_fdtget_test "value" merge-labelled-plugin.test.dtb /node prop
+
+    # A labelled reference to the base tree labels the __overlay__ node
+    run_dtc_test -@ -I dts -O dtb -o merge-labelled-base.test.dtb \
+	"$SRCDIR/merge-labelled-base.dts"
+    run_fdtget_test "/fragment@0/__overlay__" merge-labelled-base.test.dtb \
+	/__symbols__ newlabel1
+    run_fdtget_test "/fragment@1/__overlay__" merge-labelled-base.test.dtb \
+	/__symbols__ newlabel2
+    run_fdtget_test "/fragment@2/__overlay__" merge-labelled-base.test.dtb \
+	/__symbols__ newlabel3
 
     # In a plugin, &{label} is the same as &label
     run_dtc_test -I dts -O dtb -o merge-label-braces.test.dtb \
@@ -1198,6 +1204,21 @@ fdtoverlay_tests() {
     run_fdtoverlay_test "/" "/__symbols__" "root" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
     run_fdtoverlay_test "/rootnode" "/__symbols__" "rootsub" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
     run_fdtoverlay_test "/foonode" "/__symbols__" "phfoo" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
+
+    # test adding a label to a node in the base tree
+    run_dtc_test -@ -I dts -O dtb -o merge-labelled-base-tree.test.dtb \
+	"$SRCDIR/merge-labelled-base-tree.dts"
+    run_dtc_test -@ -I dts -O dtb -o merge-labelled-base.test.dtb \
+	"$SRCDIR/merge-labelled-base.dts"
+    run_fdtoverlay_test "/node" "/__symbols__" "newlabel1" "-ts" \
+	merge-labelled-base-tree.test.dtb merge-labelled-target.test.dtb \
+	merge-labelled-base.test.dtb
+    run_fdtoverlay_test "/basenode" "/__symbols__" "newlabel2" "-ts" \
+	merge-labelled-base-tree.test.dtb merge-labelled-target.test.dtb \
+	merge-labelled-base.test.dtb
+    run_fdtoverlay_test "/node" "/__symbols__" "newlabel3" "-ts" \
+	merge-labelled-base-tree.test.dtb merge-labelled-target.test.dtb \
+	merge-labelled-base.test.dtb
 
     # verify that phandles are not overwritten
     run_dtc_test -@ -I dts -O dtb -o overlay_base_phandle.test.dtb "$SRCDIR/overlay_base_phandle.dts"
