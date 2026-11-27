@@ -1186,6 +1186,18 @@ fdtoverlay_tests() {
     run_dtc_test -@ -I dts -O dtb -o $stacked_addlabeldtb $stacked_addlabel
 
     run_fdtoverlay_test baz "/foonode/barnode/baznode" "baz-property" "-ts" ${stacked_base_nolabeldtb} ${stacked_addlabel_targetdtb} ${stacked_addlabeldtb} ${stacked_bardtb} ${stacked_bazdtb}
+    run_fdtoverlay_test "/foonode" "/__symbols__" "foo" "-ts" ${stacked_base_nolabeldtb} ${stacked_addlabel_targetdtb} ${stacked_addlabeldtb}
+
+    # test the symbols for a root target and a phandle target
+    stacked_symbols="$SRCDIR/stacked_overlay_symbols.dts"
+    stacked_symbolsdtb=stacked_overlay_symbols.test.dtb
+    stacked_symbols_targetdtb=stacked_overlay_target_symbols.fdtoverlay.test.dtb
+
+    run_dtc_test -@ -I dts -O dtb -o $stacked_symbolsdtb $stacked_symbols
+
+    run_fdtoverlay_test "/" "/__symbols__" "root" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
+    run_fdtoverlay_test "/rootnode" "/__symbols__" "rootsub" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
+    run_fdtoverlay_test "/foonode" "/__symbols__" "phfoo" "-ts" ${stacked_basedtb} ${stacked_symbols_targetdtb} ${stacked_symbolsdtb}
 
     # verify that phandles are not overwritten
     run_dtc_test -@ -I dts -O dtb -o overlay_base_phandle.test.dtb "$SRCDIR/overlay_base_phandle.dts"

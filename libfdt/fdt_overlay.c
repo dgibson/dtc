@@ -1119,7 +1119,8 @@ static int overlay_symbol_update(void *fdt, void *fdto)
 		}
 
 		ret = fdt_setprop_placeholder(fdt, root_sym, name,
-				len + (len > 1) + rel_path_len + 1, &p);
+				len + (len > 1 && rel_path_len) +
+				rel_path_len + 1, &p);
 		if (ret < 0)
 			return ret;
 
@@ -1143,9 +1144,12 @@ static int overlay_symbol_update(void *fdt, void *fdto)
 		} else
 			len--;
 
-		buf[len] = '/';
-		memcpy(buf + len + 1, rel_path, rel_path_len);
-		buf[len + 1 + rel_path_len] = '\0';
+		/* add the relative path, unless the symbol is the target */
+		if (!len || rel_path_len) {
+			buf[len] = '/';
+			memcpy(buf + len + 1, rel_path, rel_path_len);
+			buf[len + 1 + rel_path_len] = '\0';
+		}
 	}
 
 	return 0;

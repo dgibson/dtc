@@ -1,0 +1,19 @@
+/dts-v1/;
+/plugin/;
+/ {
+	fragment@0 {
+		target-path = "/";
+		root: __overlay__ {
+			rootsub: rootnode {
+				rootnode-property;
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&foo>;
+		phfoo: __overlay__ {
+			overlay-property;
+		};
+	};
+};
