@@ -782,6 +782,8 @@ dtc_tests () {
 	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-first-ref.dts"
     run_wrap_error_msg_test "merge-first-ref-relative.dts:5.1-14 Label-relative reference label/node not supported in plugin" \
 	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-first-ref-relative.dts"
+    run_wrap_error_msg_test "merge-first-labelled-missing.dts:4.11-22 Label or path nosuchnode not found" \
+	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-first-labelled-missing.dts"
     run_wrap_error_msg_test "merge-labelled-relative.dts:8.11-31 Label-relative reference baselabel/subnode not supported in plugin" \
 	$DTC -I dts -O dtb -o /dev/null "$SRCDIR/merge-labelled-relative.dts"
     run_wrap_error_msg_test "merge-path-relative.dts:8.1-18 Label-relative reference baselabel/node not supported in plugin" \
@@ -814,6 +816,12 @@ dtc_tests () {
 	/__symbols__ newlabel2
     run_fdtget_test "/fragment@2/__overlay__" merge-labelled-base.test.dtb \
 	/__symbols__ newlabel3
+
+    # The same applies to a label on the first source layer
+    run_dtc_test -@ -I dts -O dtb -o merge-first-labelled.test.dtb \
+	"$SRCDIR/merge-first-labelled.dts"
+    run_fdtget_test "/fragment@0/__overlay__" merge-first-labelled.test.dtb \
+	/__symbols__ newlabel
 
     # In a plugin, &{label} is the same as &label
     run_dtc_test -I dts -O dtb -o merge-label-braces.test.dtb \
@@ -1219,6 +1227,11 @@ fdtoverlay_tests() {
     run_fdtoverlay_test "/node" "/__symbols__" "newlabel3" "-ts" \
 	merge-labelled-base-tree.test.dtb merge-labelled-target.test.dtb \
 	merge-labelled-base.test.dtb
+    run_dtc_test -@ -I dts -O dtb -o merge-first-labelled.test.dtb \
+	"$SRCDIR/merge-first-labelled.dts"
+    run_fdtoverlay_test "/node" "/__symbols__" "newlabel" "-ts" \
+	merge-labelled-base-tree.test.dtb merge-labelled-target.test.dtb \
+	merge-first-labelled.test.dtb
 
     # verify that phandles are not overwritten
     run_dtc_test -@ -I dts -O dtb -o overlay_base_phandle.test.dtb "$SRCDIR/overlay_base_phandle.dts"

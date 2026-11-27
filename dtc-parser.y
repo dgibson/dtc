@@ -76,6 +76,7 @@ extern bool treesource_error;
 %type <prop> propdef
 %type <proplist> proplist
 %type <labelref> dt_ref
+%type <labelref> maybe_label
 
 %type <node> devicetree
 %type <node> nodedef
@@ -133,9 +134,9 @@ memreserves:
 		{
 			$$ = NULL;
 		}
-	| memreserve memreserves
+	| memreserves memreserve
 		{
-			$$ = chain_reserve_entry($1, $2);
+			$$ = add_reserve_entry($1, $2);
 		}
 	;
 
@@ -153,6 +154,19 @@ memreserve:
 
 dt_ref: DT_LABEL_REF | DT_PATH_REF;
 
+maybe_label:
+	  /* empty */
+		{
+			$$ = NULL;
+		}
+	| DT_LABEL
+	;
+
+/*
+ * The actions which check for a plugin rely on the rule being always:
+ *   headers memreserves devicetree
+ * so $<flags>-1 is what we want (headers)
+ */
 devicetree:
 	  '/' nodedef
 		{
@@ -162,41 +176,21 @@ devicetree:
 		{
 			$$ = merge_nodes($1, $3);
 		}
-	| dt_ref nodedef
+	| maybe_label dt_ref nodedef
 		{
 			struct source_layer *layer;
 
-			layer = build_layer_ref(NULL, $1, &@1, $2);
-			/*
-			 * We rely on the rule being always:
-			 *   versioninfo plugindecl memreserves devicetree
-			 * so $-1 is what we want (plugindecl)
-			 */
+			layer = build_layer_ref($1, $2, &@2, $3);
 			if (!merge_first_ref(&$$, layer,
 					     $<flags>-1 & DTSF_PLUGIN))
 				treesource_error = true;
 			free_layer(layer);
 		}
-	| devicetree DT_LABEL dt_ref nodedef
+	| devicetree maybe_label dt_ref nodedef
 		{
 			struct source_layer *layer;
 
 			layer = build_layer_ref($2, $3, &@3, $4);
-			if (!merge_ref($1, layer, $<flags>-1 & DTSF_PLUGIN))
-				treesource_error = true;
-			free_layer(layer);
-			$$ = $1;
-		}
-	| devicetree dt_ref nodedef
-		{
-			struct source_layer *layer;
-
-			layer = build_layer_ref(NULL, $2, &@2, $3);
-			/*
-			 * We rely on the rule being always:
-			 *   versioninfo plugindecl memreserves devicetree
-			 * so $-1 is what we want (plugindecl)
-			 */
 			if (!merge_ref($1, layer, $<flags>-1 & DTSF_PLUGIN))
 				treesource_error = true;
 			free_layer(layer);

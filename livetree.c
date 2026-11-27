@@ -421,15 +421,6 @@ struct reserve_info *build_reserve_entry(uint64_t address, uint64_t size)
 	return new;
 }
 
-struct reserve_info *chain_reserve_entry(struct reserve_info *first,
-					struct reserve_info *list)
-{
-	assert(first->next == NULL);
-
-	first->next = list;
-	return first;
-}
-
 struct reserve_info *add_reserve_entry(struct reserve_info *list,
 				      struct reserve_info *new)
 {
@@ -546,7 +537,8 @@ static bool is_ref_relative(const char *ref)
 /*
  * Make the tree at *dtp from a first source layer which refers to a label or
  * path, rather than being the root node. This is only valid in a plugin, where
- * the source layer becomes an overlay fragment.
+ * the source layer becomes an overlay fragment, with any label on its
+ * __overlay__ node.
  *
  * Returns true on success, false on an error, which has been reported.
  */
@@ -565,6 +557,8 @@ bool merge_first_ref(struct node **dtp, struct source_layer *layer,
 			     layer->ref);
 		ok = false;
 	}
+	if (layer->label)
+		add_label(&layer->node->labels, layer->label);
 	/* Make a new, empty tree with a fragment@N node for the reference */
 	*dtp = add_orphan_node(name_node(build_node(NULL, NULL, NULL), ""),
 			       layer->node, layer->ref);

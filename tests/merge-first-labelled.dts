@@ -1,0 +1,10 @@
+/dts-v1/;
+/plugin/;
+
+/* The parser must tell a labelled memreserve from a labelled source layer */
+mem: /memreserve/ 0x1000 0x100;
+
+/* A label on the first source layer goes on the __overlay__ node */
+newlabel: &baselabel {
+	prop;
+};
