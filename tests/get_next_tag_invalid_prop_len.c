@@ -86,6 +86,16 @@ static void fdt_next_tag_test(bool fdt_finished)
 		FAIL("Invalid nextoff, expected -FDT_ERR_BADSTRUCTURE, finished=%d",
 		     fdt_finished);
 
+	/* property header overflow case */
+	prp->len = cpu_to_fdt32(0x7FFFFFFEU - (uint32_t)offset - 4);
+	tag = fdt_next_tag(fdt, offset, &nextoff);
+	if (tag != FDT_END)
+		FAIL("Invalid tag %x, expected premature FDT_END, finished=%d",
+		     tag, fdt_finished);
+	if (nextoff != -FDT_ERR_BADSTRUCTURE)
+		FAIL("Invalid nextoff, expected -FDT_ERR_BADSTRUCTURE, finished=%d",
+		     fdt_finished);
+
 	free(fdt);
 }
 
