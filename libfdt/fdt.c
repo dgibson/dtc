@@ -228,12 +228,18 @@ uint32_t fdt_next_tag(const void *fdt, int startoffset, int *nextoffset)
 			return FDT_END; /* premature end */
 
 		/* skip-name offset, length and value */
-		offset += sizeof(struct fdt_property) - FDT_TAGSIZE + len;
+		sum += sizeof(struct fdt_property) - FDT_TAGSIZE;
+		if (!can_assume(VALID_DTB) && sum > (uint32_t)limit)
+			return FDT_END; /* premature end */
+		offset = sum;
 
 		if (!can_assume(LATEST) &&
 		    fdt_version(fdt) < 0x10 && len >= 8 &&
-		    ((offset - len) % 8) != 0)
+		    ((offset - len) % 8) != 0) {
+			if (!can_assume(VALID_DTB) && offset > limit - 4)
+				return FDT_END; /* premature end */
 			offset += 4;
+		}
 		break;
 
 	case FDT_END:
@@ -246,7 +252,7 @@ uint32_t fdt_next_tag(const void *fdt, int startoffset, int *nextoffset)
 	}
 
 	if (!fdt_offset_ptr_limit_(fdt, limit, startoffset,
-				   offset - startoffset))
+				   (uint32_t)offset - (uint32_t)startoffset))
 		return FDT_END; /* premature end */
 
 	*nextoffset = FDT_TAGALIGN(offset);
