@@ -358,7 +358,7 @@ const char *fdt_find_string_len_(const char *strtab, int tabsize, const char *s,
 
 	last = strtab + tabsize - (slen + 1);
 	while (p <= last && (p = memchr(p, s[0], last - p + 1)) != NULL) {
-		if (memcmp(p, s, slen) == 0 && p[slen] == '\0')
+		if (p[slen] == '\0' && memcmp(p, s, slen) == 0)
 			return p;
 		p++;
 	}
