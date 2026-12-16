@@ -37,6 +37,12 @@ distributions:
 $ sudo apt-get install swig python3-dev
 ```
 
+On openSUSE:
+
+```
+$ sudo zypper install swig python3-devel
+```
+
 The library provides an `Fdt` class which you can use like this, from
 `build/tests` after running the tests:
 
@@ -68,6 +74,15 @@ If you add new features, please check code coverage:
 
 ```
 $ sudo apt-get install python3-coverage
+```
+
+On SLES/openSUSE:
+
+```
+$ sudo zypper install python3-coverage
+```
+
+```
 $ cd build/tests
 # It's just 'coverage' on most other distributions
 $ python3-coverage run ../../tests/pylibfdt_tests.py

@@ -36,6 +36,11 @@ elif [ "$NAME" = "Fedora Linux" ]
 then
     dnf install -y bison diffutils flex gcc git libyaml libyaml-devel \
     make meson python3-devel python3-setuptools swig
+elif [ "$ID" = "opensuse-tumbleweed" ] || [ "$ID" = "opensuse-leap" ] ||
+    [ "$ID" = "sles" ]
+then
+    zypper install -y bison diffutils flex gcc git libyaml-devel make meson \
+    pkg-config python3-devel python3-setuptools python3-setuptools_scm swig
 elif [ "$NAME" = "Ubuntu" ]
 then
     apt update
