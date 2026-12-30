@@ -12,7 +12,7 @@ fi
 if [ "$(uname -s)" = "FreeBSD" ]
 then
     pkg install -y git gmake flex bison meson ninja \
-    python3 py312-setuptools swig libyaml pkgconf
+    python3 swig libyaml pkgconf
     exit 0
 fi
 
@@ -27,20 +27,20 @@ fi
 if [ "$NAME" = "Arch Linux" ]
 then
     pacman -Syu --needed --noconfirm bison diffutils flex gcc git libyaml \
-    make meson pkgconf python python-setuptools-scm swig
+    make meson pkgconf python swig
 elif [ "$NAME" = "Alpine Linux" ]
 then
     apk add build-base bison flex git yaml yaml-dev python3-dev \
-    meson py3-setuptools_scm swig
+    meson swig
 elif [ "$NAME" = "Fedora Linux" ]
 then
     dnf install -y bison diffutils flex gcc git libyaml libyaml-devel \
-    make meson python3-devel python3-setuptools swig
+    make meson python3-devel swig
 elif [ "$NAME" = "Ubuntu" ]
 then
     apt update
     apt install -yq build-essential bison flex git libyaml-dev pkg-config \
-    meson python3-dev python3-setuptools python3-setuptools-scm swig
+    meson python3-dev swig
 else
     echo "ERROR: OS name is not provided."
     exit 1

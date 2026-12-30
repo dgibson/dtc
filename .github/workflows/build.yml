@@ -129,7 +129,7 @@ jobs:
           meson:p
           ninja:p
           ${{ matrix.yaml && 'libyaml:p' || '' }}
-          ${{ matrix.swig && 'swig:p python-setuptools-scm:p' || '' }}
+          ${{ matrix.swig && 'swig:p' || '' }}
 
     - name: '🚧 Build'
       run: |
