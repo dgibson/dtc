@@ -101,7 +101,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sys: mingw32, swig: false, yaml: false }
           - { sys: mingw64, swig: false, yaml: true  }
           - { sys: ucrt64,  swig: true, yaml: true  }
           - { sys: clang64, swig: true, yaml: true  }
